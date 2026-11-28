@@ -92,7 +92,7 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.4.1
-
+      
       # Validate the Docker image can be built without publishing it.
       - name: Build Docker image (validation only, not pushed)
         uses: docker/build-push-action@v7.4.0
@@ -104,5 +104,5 @@ jobs:
           tags: stayhub-backend:ci-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          secrets: |
-            sixlabors_license=${{ secrets.SIXLABORS_LICENSE_KEY }}
+          build-args: |
+            SIXLABORS_LICENSE_KEY=${{ secrets.SIXLABORS_LICENSE_KEY }}

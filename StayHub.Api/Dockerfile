@@ -29,7 +29,7 @@ COPY . .
 # Build and publish using native cross-compilation flags (-a $TARGETARCH)
 WORKDIR /src/StayHub.Api
 ARG SIXLABORS_LICENSE_KEY=""
-RUN SixLaborsLicenseKey="$SIXLABORS_LICENSE_KEY" \
+RUN if [ -n "$SIXLABORS_LICENSE_KEY" ]; then printf '%s' "$SIXLABORS_LICENSE_KEY" > /src/sixlabors.lic; fi && \
     dotnet publish "./StayHub.Api.csproj" \
     -c $BUILD_CONFIGURATION \
     -a $TARGETARCH \
