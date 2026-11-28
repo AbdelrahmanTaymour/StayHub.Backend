@@ -1,12 +1,15 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
+using StayHub.Application.Abstractions.Authentication;
 using StayHub.Infrastructure.Authentication;
 
 namespace StayHub.Infrastructure.Authorization;
 
 internal sealed class CustomClaimsTransformation(
-    AuthorizationService authorizationService)
+    AuthorizationService authorizationService,
+    IServiceScopeFactory serviceScopeFactory)
     : IClaimsTransformation
 {
     public async Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal)
@@ -17,11 +20,18 @@ internal sealed class CustomClaimsTransformation(
             return principal;
         }
 
-        var userId = principal.GetIdentityId();
+        var identityId = principal.GetIdentityId();
 
-        var userRoles = await authorizationService.GetRolesForUserAsync(userId);
+        var userRoles = await authorizationService.GetRolesForUserAsync(identityId);
 
-        if (userRoles is null) return principal;
+        if (userRoles is null)
+        {
+            await ProvisionUserFromClaimsAsync(principal, identityId);
+
+            userRoles = await authorizationService.GetRolesForUserAsync(identityId);
+
+            if (userRoles is null) return principal;
+        }
 
         var claimsIdentity = new ClaimsIdentity();
 
@@ -32,5 +42,25 @@ internal sealed class CustomClaimsTransformation(
         principal.AddIdentity(claimsIdentity);
 
         return principal;
+    }
+
+    private async Task ProvisionUserFromClaimsAsync(ClaimsPrincipal principal, string identityId)
+    {
+        var email = principal.FindFirstValue(JwtRegisteredClaimNames.Email)
+                    ?? principal.FindFirstValue(ClaimTypes.Email);
+
+        if (string.IsNullOrWhiteSpace(email)) return;
+
+        var givenName = principal.FindFirstValue(JwtRegisteredClaimNames.GivenName)
+                        ?? principal.FindFirstValue(ClaimTypes.GivenName)
+                        ?? "Google";
+        var familyName = principal.FindFirstValue(JwtRegisteredClaimNames.FamilyName)
+                         ?? principal.FindFirstValue(ClaimTypes.Surname)
+                         ?? "User";
+
+        using var scope = serviceScopeFactory.CreateScope();
+        var provisioner = scope.ServiceProvider.GetRequiredService<IBrokeredUserProvisioner>();
+
+        await provisioner.ProvisionAsync(identityId, email, givenName, familyName);
     }
 }

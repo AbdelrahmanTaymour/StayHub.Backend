@@ -29,6 +29,19 @@ public interface IJwtService
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Exchanges an authorization code for access and refresh tokens, enabling authenticated access
+    /// after a successful external authorization flow.
+    /// </summary>
+    /// <param name="code">The authorization code received from the authorization provider.</param>
+    /// <param name="redirectUri">The redirect URI used during the authorization request.</param>
+    /// <param name="cancellationToken">Optional cancellation token for controlling the operation's lifetime.</param>
+    /// <returns>A result containing the access token, refresh token, and expiration details if the exchange is successful.</returns>
+    Task<Result<AccessTokenResponse>> ExchangeAuthorizationCodeAsync(
+        string code,
+        string redirectUri,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     ///     Revokes the given refresh token at the identity provider - this ends the underlying session
     ///     (future refreshes with this token will fail), but does NOT retroactively invalidate an
     ///     already-issued access token still within its own (short) expiry window. See the chat notes

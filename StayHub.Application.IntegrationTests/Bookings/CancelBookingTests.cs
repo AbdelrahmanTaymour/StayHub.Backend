@@ -25,11 +25,15 @@ public class CancelBookingTests(IntegrationTestWebAppFactory factory)
         DbContext.AddRange(owner, guest, apartment);
         await DbContext.SaveChangesAsync();
 
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var checkIn = today.AddDays(30);
+        var checkOut = today.AddDays(34);
+
         var booking = BookingTestData.ReserveAndConfirm(
             apartment,
             guest.Id,
-            new DateOnly(2026, 11, 1),
-            new DateOnly(2026, 11, 5),
+            checkIn,
+            checkOut,
             PricingService);
 
         DbContext.Add(booking);
@@ -53,7 +57,10 @@ public class CancelBookingTests(IntegrationTestWebAppFactory factory)
         var result = await Sender.Send(command);
 
         // Assert
-        result.IsSuccess.Should().BeTrue();
+        result.IsSuccess.Should().BeTrue(
+            "expected success but got {0}: {1}",
+            result.IsFailure ? result.Error.Code : string.Empty,
+            result.IsFailure ? result.Error.Message : string.Empty);
 
         DbContext.ChangeTracker.Clear();
 

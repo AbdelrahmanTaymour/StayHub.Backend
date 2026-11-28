@@ -21,7 +21,7 @@ public class RefreshAccessTokenCommandHandlerTests
     {
         // Arrange
         var command = new RefreshAccessTokenCommand(RefreshToken: "refresh-token");
-        var expectedResponse = new AccessTokenResponse("new-access-token", "new-refresh-token", 300);
+        var expectedResponse = new AccessTokenResponse("new-access-token", "new-refresh-token", 300, "new-id-token");
         _jwtServiceMock.RefreshAccessTokenAsync(command.RefreshToken, Arg.Any<CancellationToken>())
             .Returns(Result.Success(expectedResponse));
 

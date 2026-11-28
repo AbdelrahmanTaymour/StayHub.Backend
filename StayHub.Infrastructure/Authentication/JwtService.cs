@@ -74,6 +74,23 @@ internal sealed class JwtService(HttpClient httpClient, IOptions<KeycloakOptions
             : Result.Failure(AuthenticationErrors.IdentityProviderUnavailable);
     }
 
+    public async Task<Result<AccessTokenResponse>> ExchangeAuthorizationCodeAsync(
+        string code,
+        string redirectUri,
+        CancellationToken cancellationToken = default)
+    {
+        var parameters = new KeyValuePair<string, string>[]
+        {
+            new("client_id", _keycloakOptions.AuthClientId),
+            new("client_secret", _keycloakOptions.AuthClientSecret),
+            new("grant_type", "authorization_code"),
+            new("code", code),
+            new("redirect_uri", redirectUri)
+        };
+
+        return await RequestTokenAsync(parameters, cancellationToken);
+    }
+
     private async Task<Result<AccessTokenResponse>> RequestTokenAsync(
         KeyValuePair<string, string>[] parameters,
         CancellationToken cancellationToken)
@@ -104,6 +121,6 @@ internal sealed class JwtService(HttpClient httpClient, IOptions<KeycloakOptions
 
         if (token is null) return Result.Failure<AccessTokenResponse>(AuthenticationErrors.IdentityProviderUnavailable);
 
-        return new AccessTokenResponse(token.AccessToken, token.RefreshToken, token.ExpiresIn);
+        return new AccessTokenResponse(token.AccessToken, token.RefreshToken, token.ExpiresIn, token.IdToken);
     }
 }

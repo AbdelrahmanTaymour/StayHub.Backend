@@ -21,7 +21,7 @@ public class LogInUserCommandHandlerTests
     {
         // Arrange
         var command = new LogInUserCommand(Email: "test@test.com", Password: "P@ssw0rd!");
-        var expectedResponse = new AccessTokenResponse("access-token", "refresh-token", 300);
+        var expectedResponse = new AccessTokenResponse("access-token", "refresh-token", 300, "id-token");
         _jwtServiceMock.GetAccessTokenAsync(command.Email, command.Password, Arg.Any<CancellationToken>())
             .Returns(Result.Success(expectedResponse));
 
