@@ -31,7 +31,8 @@ public class MessageSentDomainEventHandler(
 
         var payload = new NewMessageNotificationPayload(
             ConversationId: conversation.Id,
-            $"Message: {message.Body}");
+            MessageId: message.Id,
+            Message: $"Message: {message.Body}");
 
         var systemNotification = Notification.Create(
             recipientId,

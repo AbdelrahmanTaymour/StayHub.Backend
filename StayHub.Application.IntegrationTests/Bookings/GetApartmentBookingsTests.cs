@@ -186,22 +186,23 @@ public class GetApartmentBookingsTests(IntegrationTestWebAppFactory factory) : B
         await DbContext.SaveChangesAsync();
 
         var baseTime = DateTime.UtcNow;
+        var today = DateOnly.FromDateTime(baseTime);
 
         var pending = BookingTestData.Reserve(
-            apartment, guest.Id, new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 5), PricingService, baseTime);
+            apartment, guest.Id, today.AddDays(10), today.AddDays(14), PricingService, baseTime);
 
         var confirmed = BookingTestData.Reserve(
-            apartment, guest.Id, new DateOnly(2026, 10, 12), new DateOnly(2026, 10, 18), PricingService,
+            apartment, guest.Id, today.AddDays(21), today.AddDays(27), PricingService,
             baseTime.AddMinutes(1));
         confirmed.Confirm(baseTime.AddMinutes(1));
 
         var cancelled = BookingTestData.Reserve(
-            apartment, guest.Id, new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 5), PricingService,
+            apartment, guest.Id, today.AddDays(40), today.AddDays(44), PricingService,
             baseTime.AddMinutes(2));
         cancelled.Cancel(baseTime.AddMinutes(2));
 
         var rejected = BookingTestData.Reserve(
-            apartment, guest.Id, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 5), PricingService,
+            apartment, guest.Id, today.AddDays(70), today.AddDays(74), PricingService,
             baseTime.AddMinutes(3));
         rejected.Reject(owner.Id, baseTime.AddMinutes(3));
 

@@ -1,3 +1,3 @@
 namespace StayHub.Application.Abstractions.Authentication;
 
-public sealed record AccessTokenResponse(string AccessToken, string RefreshToken, int ExpiresInSeconds);
+public sealed record AccessTokenResponse(string AccessToken, string RefreshToken, int ExpiresInSeconds, string IdToken);

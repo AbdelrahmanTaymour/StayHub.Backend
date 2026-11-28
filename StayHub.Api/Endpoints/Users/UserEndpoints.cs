@@ -1,6 +1,7 @@
 using MediatR;
 using StayHub.Api.Extensions;
 using StayHub.Application.Abstractions.Authentication;
+using StayHub.Application.Users.ExchangeOAuthCode;
 using StayHub.Application.Users.ForgotPassword;
 using StayHub.Application.Users.GetLoggedInUser;
 using StayHub.Application.Users.GetOwnerProfile;
@@ -48,6 +49,12 @@ public static class UserEndpoints
             .ProducesProblem(StatusCodes.Status409Conflict);
 
         group.MapPost("login", LogIn)
+            .AllowAnonymous()
+            .Produces<AccessTokenResponse>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        group.MapPost("oauth/callback", ExchangeOAuthCode)
             .AllowAnonymous()
             .Produces<AccessTokenResponse>()
             .ProducesValidationProblem()
@@ -136,6 +143,17 @@ public static class UserEndpoints
         return result.IsFailure
             ? result.ToProblemDetails()
             : TypedResults.CreatedAtRoute(result.Value, nameof(GetUser), new { id = result.Value });
+    }
+
+    private static async Task<IResult> ExchangeOAuthCode(
+        ExchangeOAuthCodeRequest request,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new ExchangeOAuthCodeCommand(request.Code, request.RedirectUri), cancellationToken);
+
+        return result.IsFailure ? result.ToProblemDetails() : Results.Ok(result.Value);
     }
 
     private static async Task<IResult> LogIn(

@@ -169,6 +169,7 @@ public static class DependencyInjection
         services.AddHttpContextAccessor();
 
         services.AddScoped<IUserContext, UserContext>();
+        services.AddScoped<IBrokeredUserProvisioner, BrokeredUserProvisioner>();
     }
 
     private static void AddAuthorization(IServiceCollection services)
