@@ -85,7 +85,8 @@ internal sealed class JwtService(HttpClient httpClient, IOptions<KeycloakOptions
             new("client_secret", _keycloakOptions.AuthClientSecret),
             new("grant_type", "authorization_code"),
             new("code", code),
-            new("redirect_uri", redirectUri)
+            new("redirect_uri", redirectUri),
+            new("scope", "openid email")
         };
 
         return await RequestTokenAsync(parameters, cancellationToken);
